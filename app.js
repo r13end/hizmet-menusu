@@ -4,7 +4,7 @@ const CONFIG = {
   brand: "r13end digital",
   usdTryRate: 51.6,               // Aralık 2026 güncel kur
   bundleDiscountRate: 0.20,       // 2+ ana hizmette ek %20 indirim
-  n8nWebhookUrl: "",              // HTTPS n8n webhook URL'i (ör. https://n8n.alanadiniz.com/webhook/teklif)
+  n8nWebhookUrl: "https://frost-cat-pointing-announced.trycloudflare.com/webhook/teklif-talebi",
 };
 
 const GROUPS = [
