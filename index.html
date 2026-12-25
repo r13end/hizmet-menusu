@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>r13end digital — Dijital Hizmet & Paket Menüsü</title>
+  <meta name="description" content="Web sitesi, QR menü, n8n otomasyon, AI asistan ve sosyal medya yönetimi için şeffaf fiyat ve canlı paket hesaplayıcı." />
+  <meta property="og:title" content="r13end digital — Hizmet & Paket Menüsü" />
+  <meta property="og:description" content="İhtiyacınız olan hizmetleri seçin; 2+ kalemde %20 ek paket indirimi otomatik uygulansın." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#0f1419" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https:; base-uri 'self'; object-src 'none'; form-action 'self' https://wa.me;" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">r13</span>
+        <div>
+          <h1 class="brand-name">r13end digital</h1>
+          <p class="brand-sub">Dijital hizmet &amp; otomasyon menüsü</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="theme-switcher" role="group" aria-label="Renk tonu">
+          <button type="button" class="theme-dot is-active" data-theme-choice="grafit" title="Koyu Grafit" aria-label="Koyu Grafit teması"></button>
+          <button type="button" class="theme-dot" data-theme-choice="tas" title="Sıcak Taş (Açık)" aria-label="Sıcak Taş açık teması"></button>
+          <button type="button" class="theme-dot" data-theme-choice="kehribar" title="Gece Kehribar" aria-label="Gece Kehribar teması"></button>
+        </div>
+        <div class="currency-toggle" role="group" aria-label="Para birimi">
+          <button type="button" class="toggle-btn is-active" data-currency="TRY">TL</button>
+          <button type="button" class="toggle-btn" data-currency="USD">USD</button>
+        </div>
+        <button type="button" class="icon-btn" id="openQrBtn" aria-label="QR kodu göster">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M20 14v3"></path>
+            <path d="M14 20h7"></path>
+          </svg>
+          <span>QR</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <h2 class="intro-title">Kendi paketinizi oluşturun</h2>
+      <p class="intro-copy">
+        İhtiyacınız olan hizmetleri seçip kendi paketinizi oluşturun. İki veya daha fazla ana hizmet birlikte seçildiğinde liste toplamı üzerinden <strong>%20 paket indirimi</strong> otomatik uygulanır.
+      </p>
+
+      <div class="presets" aria-label="Hazır paket önerileri">
+        <button type="button" class="preset-chip" data-preset="site-auto">Site + Otomasyon</button>
+        <button type="button" class="preset-chip" data-preset="site-auto-ai">Site + Otomasyon + AI</button>
+        <button type="button" class="preset-chip" data-preset="site-social">Site + Sosyal Medya</button>
+        <button type="button" class="preset-chip" data-preset="full">Tam Dijital</button>
+        <button type="button" class="preset-chip preset-clear" data-preset="clear">Temizle</button>
+      </div>
+    </section>
+
+    <main class="layout">
+      <section class="catalog" id="catalog" aria-label="Hizmet listesi">
+        <!-- JavaScript renders grouped rows here -->
+      </section>
+
+      <aside class="summary-wrap" aria-label="Teklif özeti">
+        <div class="summary-card" id="summaryCard">
+          <div class="summary-head">
+            <h3 class="summary-title">Teklif özeti</h3>
+            <span class="summary-count" id="summaryCount">0 seçim</span>
+          </div>
+
+          <div class="discount-banner" id="discountBanner" hidden>
+            <span id="discountText"></span>
+          </div>
+
+          <ul class="summary-list" id="summaryList">
+            <li class="summary-empty">Listeden bir veya daha fazla hizmet seçin.</li>
+          </ul>
+
+          <div class="summary-totals">
+            <div class="total-row">
+              <span>Tek seferlik kurulum</span>
+              <span class="mono total-value" id="oneTimeTotal">0 TL</span>
+            </div>
+            <div class="total-row">
+              <span>Aylık hizmet</span>
+              <span class="mono total-value" id="monthlyTotal">0 TL / ay</span>
+            </div>
+            <div class="total-row infra-row" id="infraEstimateRow" hidden>
+              <span>Tahmini 3. parti gider</span>
+              <span class="mono" id="infraEstimateValue">~0 TL / ay</span>
+            </div>
+            <div class="total-row savings-row" id="savingsRow" hidden>
+              <span>Paket indirimi (%20)</span>
+              <span class="mono" id="savingsValue">0 TL</span>
+            </div>
+          </div>
+
+          <div class="lead-fields">
+            <label class="field">
+              <span>İşletme / proje adı (isteğe bağlı)</span>
+              <input type="text" id="businessInput" placeholder="Ör. İşletme adınız" maxlength="80" />
+            </label>
+            <label class="field">
+              <span>Kısa not (isteğe bağlı)</span>
+              <input type="text" id="noteInput" placeholder="Ör. İstenen özellikler veya teslim zamanı" maxlength="140" />
+            </label>
+          </div>
+
+          <div class="summary-actions">
+            <button type="button" class="btn-primary" id="whatsappBtn" disabled>
+              WhatsApp'tan teklif iste
+            </button>
+            <button type="button" class="btn-secondary" id="copyBtn" disabled>
+              Özeti kopyala
+            </button>
+          </div>
+
+          <p class="summary-note">
+            Gösterilen rakamlar <strong>KDV hariç tahmini teklif aralığıdır</strong>; kesin fiyat kapsam görüşmesinde yazılı olarak netleşir.
+            Ödeme: kurulumda <strong>%50 başlangıç / %50 teslim</strong>, aylıkta ay başı. 3. parti giderler kendi adınıza limitli sanal kartla ödenir.
+          </p>
+          <p class="kvkk-inline">
+            WhatsApp butonunu kullanarak mesaj içeriğinizin iletişim amacıyla işleneceğine dair
+            <button type="button" class="link-btn" id="openKvkkBtn">KVKK Aydınlatma Metni</button>'ni inceleyebilirsiniz.
+          </p>
+        </div>
+
+        <details class="infra-panel" open>
+          <summary>Gereklilikler &amp; tahmini aylık giderler</summary>
+          <div class="infra-body">
+            <p class="infra-intro">
+              Hizmet ücretine dahil olmayan, doğrudan sağlayıcılara kendi adınıza (limitli sanal kartla) ödeyeceğiniz yaklaşık aylık maliyetler (<span class="mono">1 USD ≈ 51,60 TL</span>):
+            </p>
+            <table class="infra-table">
+              <tbody>
+                <tr>
+                  <td>Statik site barındırma <span class="muted">(Cloudflare / GitHub Pages)</span></td>
+                  <td class="mono right">$0,00</td>
+                </tr>
+                <tr>
+                  <td>Alan adı <span class="muted">(.com · Cloudflare, $11,17 / yıl)</span></td>
+                  <td class="mono right">~$0,93 / ay</td>
+                </tr>
+                <tr>
+                  <td>Otomasyon sunucusu <span class="muted">(Hetzner CX23 · 2 vCPU, 4 GB RAM)</span></td>
+                  <td class="mono right">~$6,75 / ay</td>
+                </tr>
+                <tr>
+                  <td>AI kullanım kredisi <span class="muted">(OpenRouter · $10 ≈ 60 bin yanıt)</span></td>
+                  <td class="mono right">$1 – $5 / ay</td>
+                </tr>
+                <tr>
+                  <td>Sosyal medya görselleri <span class="muted">(ürün/mekân foto ve videoları)</span></td>
+                  <td class="mono right">Müşteriden</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="infra-foot">
+              Tipik toplam: sadece site <strong>~$0,93/ay</strong> (~48 TL) · site + otomasyon + AI <strong>~$8,7–$12,7/ay</strong> (~450–655 TL).
+            </p>
+          </div>
+        </details>
+      </aside>
+    </main>
+
+    <div class="mobile-bar" id="mobileBar" aria-live="polite">
+      <div class="mobile-bar-info">
+        <span class="mobile-bar-label" id="mobileBarLabel">0 hizmet seçili</span>
+        <span class="mono mobile-bar-price" id="mobileBarPrice">0 TL</span>
+      </div>
+      <a href="#summaryCard" class="mobile-bar-cta" id="mobileBarCta">Özeti gör</a>
+    </div>
+
+    <footer class="footer">
+      <p>r13end digital · Ortaca / Muğla · Aralık 2026 başlangıç tarifesi (<span class="mono">1 USD ≈ 51,60 TL</span>)</p>
+      <p class="footer-hint">Bu sayfa bilgilendirme ve ön teklif amaçlıdır; çevrim içi ödeme veya çerez takibi yapmaz.</p>
+      <p class="footer-links">
+        <button type="button" class="link-btn" id="footerKvkkBtn">KVKK Aydınlatma Metni</button>
+      </p>
+    </footer>
+  </div>
+
+  <!-- KVKK Modal -->
+  <dialog class="qr-dialog kvkk-dialog" id="kvkkDialog" aria-labelledby="kvkkDialogTitle">
+    <div class="qr-dialog-inner">
+      <div class="qr-dialog-head">
+        <h3 id="kvkkDialogTitle">KVKK Aydınlatma Metni</h3>
+        <button type="button" class="icon-btn" id="closeKvkkBtn" aria-label="Kapat">Kapat</button>
+      </div>
+      <div class="kvkk-body">
+        <p><strong>Veri Sorumlusu:</strong> r13end digital (iletişim bilgileri kesin teklif belgesinde paylaşılır).</p>
+        <p><strong>Çerez &amp; Takip:</strong> Bu statik web sayfası reklam çerezi, analitik takip veya üçüncü taraf pazarlama pikseli kullanmaz. Tema tercihiniz yalnızca kendi tarayıcınızda (<span class="mono">localStorage</span>) tutulur.</p>
+        <p><strong>WhatsApp İletişimi:</strong> "WhatsApp'tan teklif iste" butonuna tıkladığınızda ad, telefon numarası, profil bilginiz ve seçtiğiniz paket özeti kendi isteğinizle WhatsApp uygulaması (yurt dışı sunucuları) üzerinden iletilir. Özel nitelikli kişisel veri paylaşmayınız.</p>
+        <p><strong>Amaç &amp; Hukuki Sebep:</strong> 6698 sayılı KVKK m.5/2 kapsamında talebinizin yanıtlanması, teklif oluşturulması ve iletişim faaliyetlerinin yürütülmesi amacıyla sınırlı olarak işlenir.</p>
+        <p><strong>Haklarınız (KVKK m.11):</strong> Verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini talep etme haklarına sahipsiniz.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- QR Modal -->
+  <dialog class="qr-dialog" id="qrDialog" aria-labelledby="qrDialogTitle">
+    <div class="qr-dialog-inner">
+      <div class="qr-dialog-head">
+        <h3 id="qrDialogTitle">Menü QR Kodu</h3>
+        <button type="button" class="icon-btn" id="closeQrBtn" aria-label="Kapat">Kapat</button>
+      </div>
+      <div class="qr-box" id="qrBox">
+        <p class="muted">QR kod hazırlanıyor…</p>
+      </div>
+      <p class="mono qr-url" id="qrUrlText"></p>
+      <div class="qr-actions">
+        <button type="button" class="btn-primary" id="downloadQrBtn">PNG indir</button>
+        <button type="button" class="btn-secondary" id="copyUrlBtn">Bağlantıyı kopyala</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" crossorigin="anonymous" referrerpolicy="no-referrer" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
