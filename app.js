@@ -2,10 +2,9 @@
 // Yayına almadan önce yalnızca aşağıdakileri güncellemeniz yeterlidir.
 const CONFIG = {
   brand: "r13end digital",
-  whatsappNumber: "905XXXXXXXXX", // PLACEHOLDER: kendi numaranızı 905xxxxxxxxx formatında yazın
   usdTryRate: 51.6,               // Aralık 2026 güncel kur
   bundleDiscountRate: 0.20,       // 2+ ana hizmette ek %20 indirim
-  n8nWebhookUrl: "",              // İsteğe bağlı: n8n webhook URL eklerseniz talepler otomatik düşer
+  n8nWebhookUrl: "",              // HTTPS n8n webhook URL'i (ör. https://n8n.alanadiniz.com/webhook/teklif)
 };
 
 const GROUPS = [
@@ -173,10 +172,13 @@ const savingsRowEl = document.getElementById("savingsRow");
 const savingsValueEl = document.getElementById("savingsValue");
 const infraEstimateRowEl = document.getElementById("infraEstimateRow");
 const infraEstimateValueEl = document.getElementById("infraEstimateValue");
-const whatsappBtn = document.getElementById("whatsappBtn");
+const submitBtn = document.getElementById("submitBtn");
 const copyBtn = document.getElementById("copyBtn");
+const contactInput = document.getElementById("contactInput");
 const businessInput = document.getElementById("businessInput");
 const noteInput = document.getElementById("noteInput");
+const hpInput = document.getElementById("hpInput");
+const statusMsgEl = document.getElementById("statusMsg");
 const mobileBarLabelEl = document.getElementById("mobileBarLabel");
 const mobileBarPriceEl = document.getElementById("mobileBarPrice");
 const toastEl = document.getElementById("toast");
@@ -449,7 +451,7 @@ function renderSummary() {
     monthlyTotalEl.textContent = formatMoney(0, " / ay");
     infraEstimateRowEl.hidden = true;
     savingsRowEl.hidden = true;
-    whatsappBtn.disabled = true;
+    submitBtn.disabled = true;
     copyBtn.disabled = true;
     mobileBarLabelEl.textContent = "0 hizmet seçili";
     mobileBarPriceEl.textContent = formatMoney(0);
@@ -500,7 +502,7 @@ function renderSummary() {
     savingsRowEl.hidden = true;
   }
 
-  whatsappBtn.disabled = false;
+  submitBtn.disabled = false;
   copyBtn.disabled = false;
 
   const mobileParts = [];
@@ -512,16 +514,24 @@ function renderSummary() {
   mobileBarPriceEl.textContent = mobileParts.join(" + ");
 }
 
+function setStatus(message, kind = "info") {
+  statusMsgEl.textContent = message;
+  statusMsgEl.className = `status-msg${kind === "success" ? " is-success" : kind === "error" ? " is-error" : ""}`;
+  statusMsgEl.hidden = false;
+}
+
 function buildQuoteText() {
   const totals = computeTotals();
+  const contact = contactInput.value.trim();
   const business = businessInput.value.trim();
   const note = noteInput.value.trim();
 
   const lines = [
-    `Merhaba ${CONFIG.brand}, aşağıdaki paket için teklif ve takvim bilgisi almak istiyorum:`,
+    `${CONFIG.brand} — Teklif Talebi`,
     "",
   ];
 
+  if (contact) lines.push(`İletişim: ${contact}`);
   if (business) lines.push(`İşletme: ${business}`);
 
   lines.push("Seçimler:");
@@ -532,7 +542,7 @@ function buildQuoteText() {
 
   lines.push("");
   if (totals.hasBundle) {
-    lines.push("Paket indirimi: Ek %20 uygulandı.");
+    lines.push("Paket indirimi: %20 uygulandı.");
   }
   lines.push(`Tek seferlik kurulum: ${formatMoney(totals.finalOnce)}`);
   lines.push(`Aylık hizmet: ${formatMoney(totals.finalMonthly, " / ay")}`);
@@ -545,12 +555,34 @@ function buildQuoteText() {
   return lines.join("\n");
 }
 
-function sendWebhookIfConfigured(quoteText) {
-  if (!CONFIG.n8nWebhookUrl || !CONFIG.n8nWebhookUrl.startsWith("https://")) return;
+async function handleSubmit() {
+  // Honeypot spam kontrolü
+  if (hpInput && hpInput.value.trim() !== "") {
+    setStatus("Talebiniz alındı. En kısa sürede dönüş yapılacaktır.", "success");
+    return;
+  }
+
+  const contact = contactInput.value.trim();
+  if (contact.length < 3) {
+    setStatus("Lütfen dönüş yapabilmemiz için telefon veya Instagram bilginizi yazın.", "error");
+    contactInput.focus();
+    return;
+  }
+
+  const quoteText = buildQuoteText();
+
+  if (!CONFIG.n8nWebhookUrl || !CONFIG.n8nWebhookUrl.startsWith("https://")) {
+    navigator.clipboard?.writeText(quoteText).catch(() => {});
+    setStatus("Webhook henüz tanımlı değil; teklif özeti panoya kopyalandı.", "error");
+    showToast("Teklif özeti panoya kopyalandı.");
+    return;
+  }
+
   const totals = computeTotals();
   const payload = {
     source: "r13end-digital-qr-menu",
     createdAt: new Date().toISOString(),
+    contact,
     business: businessInput.value.trim(),
     note: noteInput.value.trim(),
     currency: state.currency,
@@ -562,30 +594,38 @@ function sendWebhookIfConfigured(quoteText) {
     message: quoteText,
   };
 
-  fetch(CONFIG.n8nWebhookUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-    credentials: "omit",
-    referrerPolicy: "no-referrer",
-    keepalive: true,
-  }).catch(() => {
-    // Webhook opsiyoneldir; WhatsApp akışını asla engellemez.
-  });
-}
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Gönderiliyor…";
+  statusMsgEl.hidden = true;
 
-function handleWhatsApp() {
-  const quoteText = buildQuoteText();
-  sendWebhookIfConfigured(quoteText);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
 
-  if (CONFIG.whatsappNumber.includes("X")) {
+  try {
+    const response = await fetch(CONFIG.n8nWebhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      signal: controller.signal,
+    });
+
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    setStatus("Talebiniz alındı. En kısa sürede sizinle iletişime geçeceğim.", "success");
+    showToast("Talep başarıyla gönderildi.");
+    contactInput.value = "";
+    businessInput.value = "";
+    noteInput.value = "";
+  } catch (_) {
     navigator.clipboard?.writeText(quoteText).catch(() => {});
-    showToast("Numara placeholder — teklif özeti panoya kopyalandı.");
-    return;
+    setStatus("Bağlantı kurulamadı; teklif özeti panoya kopyalandı, daha sonra tekrar deneyin.", "error");
+  } finally {
+    clearTimeout(timeout);
+    submitBtn.textContent = "Talebi gönder";
+    submitBtn.disabled = state.selected.size === 0;
   }
-
-  const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(quoteText)}`;
-  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 function handleCopy() {
@@ -640,7 +680,7 @@ document.querySelectorAll(".preset-chip").forEach((chip) => {
   });
 });
 
-whatsappBtn.addEventListener("click", handleWhatsApp);
+submitBtn.addEventListener("click", handleSubmit);
 copyBtn.addEventListener("click", handleCopy);
 
 openQrBtn.addEventListener("click", () => {

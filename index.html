@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0f1419" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https:; base-uri 'self'; object-src 'none'; form-action 'self' https://wa.me;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https:; base-uri 'self'; object-src 'none'; form-action 'self';" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -108,6 +108,10 @@
 
           <div class="lead-fields">
             <label class="field">
+              <span>İletişim (Telefon veya Instagram @) <strong class="req-mark">*</strong></span>
+              <input type="text" id="contactInput" placeholder="Ör. 05xx xxx xx xx veya @hesabiniz" maxlength="80" autocomplete="tel" />
+            </label>
+            <label class="field">
               <span>İşletme / proje adı (isteğe bağlı)</span>
               <input type="text" id="businessInput" placeholder="Ör. İşletme adınız" maxlength="80" />
             </label>
@@ -115,23 +119,27 @@
               <span>Kısa not (isteğe bağlı)</span>
               <input type="text" id="noteInput" placeholder="Ör. İstenen özellikler veya teslim zamanı" maxlength="140" />
             </label>
+            <div class="hp-field" aria-hidden="true">
+              <label>Web siteniz<input type="text" id="hpInput" tabindex="-1" autocomplete="off" /></label>
+            </div>
           </div>
 
           <div class="summary-actions">
-            <button type="button" class="btn-primary" id="whatsappBtn" disabled>
-              WhatsApp'tan teklif iste
+            <button type="button" class="btn-primary" id="submitBtn" disabled>
+              Talebi gönder
             </button>
             <button type="button" class="btn-secondary" id="copyBtn" disabled>
               Özeti kopyala
             </button>
           </div>
+          <p class="status-msg" id="statusMsg" role="status" aria-live="polite" hidden></p>
 
           <p class="summary-note">
             Gösterilen rakamlar <strong>KDV hariç tahmini teklif aralığıdır</strong>; kesin fiyat kapsam görüşmesinde yazılı olarak netleşir.
             Ödeme: kurulumda <strong>%50 başlangıç / %50 teslim</strong>, aylıkta ay başı. 3. parti giderler kendi adınıza limitli sanal kartla ödenir.
           </p>
           <p class="kvkk-inline">
-            WhatsApp butonunu kullanarak mesaj içeriğinizin iletişim amacıyla işleneceğine dair
+            Talep göndererek iletişim bilginizin teklif amacıyla işleneceğine dair
             <button type="button" class="link-btn" id="openKvkkBtn">KVKK Aydınlatma Metni</button>'ni inceleyebilirsiniz.
           </p>
         </div>
@@ -201,7 +209,7 @@
       <div class="kvkk-body">
         <p><strong>Veri Sorumlusu:</strong> r13end digital (iletişim bilgileri kesin teklif belgesinde paylaşılır).</p>
         <p><strong>Çerez &amp; Takip:</strong> Bu statik web sayfası reklam çerezi, analitik takip veya üçüncü taraf pazarlama pikseli kullanmaz. Tema tercihiniz yalnızca kendi tarayıcınızda (<span class="mono">localStorage</span>) tutulur.</p>
-        <p><strong>WhatsApp İletişimi:</strong> "WhatsApp'tan teklif iste" butonuna tıkladığınızda ad, telefon numarası, profil bilginiz ve seçtiğiniz paket özeti kendi isteğinizle WhatsApp uygulaması (yurt dışı sunucuları) üzerinden iletilir. Özel nitelikli kişisel veri paylaşmayınız.</p>
+        <p><strong>Teklif Talebi Formu:</strong> "Talebi gönder" butonuna tıkladığınızda girdiğiniz iletişim bilgisi (telefon veya sosyal medya kullanıcı adı), isteğe bağlı işletme adı/notu ve seçtiğiniz hizmet özeti HTTPS şifreli bağlantı üzerinden yalnızca teklif oluşturma amacıyla tarafımıza iletilir. Özel nitelikli kişisel veri paylaşmayınız.</p>
         <p><strong>Amaç &amp; Hukuki Sebep:</strong> 6698 sayılı KVKK m.5/2 kapsamında talebinizin yanıtlanması, teklif oluşturulması ve iletişim faaliyetlerinin yürütülmesi amacıyla sınırlı olarak işlenir.</p>
         <p><strong>Haklarınız (KVKK m.11):</strong> Verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini talep etme haklarına sahipsiniz.</p>
       </div>

@@ -1,0 +1,104 @@
+{
+  "name": "r13end-digital — Teklif Talebi Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "teklif-talebi",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://r13end.github.io"
+        }
+      },
+      "id": "webhook-in",
+      "name": "Teklif Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json || {};\nconst contact = String(body.contact || '').trim().slice(0, 80);\nconst business = String(body.business || '').trim().slice(0, 80);\nconst note = String(body.note || '').trim().slice(0, 200);\nconst items = Array.isArray(body.selectedItems) ? body.selectedItems.slice(0, 12) : [];\n\nif (contact.length < 3 || items.length === 0) {\n  return [{ json: { ok: false, error: 'Eksik alan' } }];\n}\n\nreturn [{\n  json: {\n    ok: true,\n    createdAt: new Date().toISOString(),\n    contact,\n    business: business || '-',\n    note: note || '-',\n    selectedItems: items.join(', '),\n    oneTimeTry: Number(body.oneTimeTry) || 0,\n    monthlyTry: Number(body.monthlyTry) || 0,\n    bundleApplied: Boolean(body.bundleApplied),\n    message: String(body.message || '').slice(0, 1200)\n  }\n}];"
+      },
+      "id": "validate-clean",
+      "name": "Doğrula ve Temizle",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.ok }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-valid",
+      "name": "Geçerli mi?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [700, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "resp-ok",
+      "name": "Yanıt: OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [940, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": false, \"error\": \"Eksik alan\" }",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "resp-bad",
+      "name": "Yanıt: 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [940, 400]
+    },
+    {
+      "parameters": {
+        "content": "## Bağlama Notu\n`Geçerli mi?` node'unun **true** çıkışına:\n1. **Google Sheets → Append Row** (kayıt tutmak için)\n2. **Telegram → Send Message** (sana anında bildirim düşmesi için)\nbağlayıp workflow'u **Publish** edin.\n\nProduction Webhook URL'sini (HTTPS olmalı) `app.js` içindeki `CONFIG.n8nWebhookUrl` alanına yapıştırın.",
+        "height": 200,
+        "width": 320
+      },
+      "id": "note-setup",
+      "name": "Kurulum Notu",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [660, 40]
+    }
+  ],
+  "connections": {
+    "Teklif Webhook": {
+      "main": [[{ "node": "Doğrula ve Temizle", "type": "main", "index": 0 }]]
+    },
+    "Doğrula ve Temizle": {
+      "main": [[{ "node": "Geçerli mi?", "type": "main", "index": 0 }]]
+    },
+    "Geçerli mi?": {
+      "main": [
+        [{ "node": "Yanıt: OK", "type": "main", "index": 0 }],
+        [{ "node": "Yanıt: 400", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

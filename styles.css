@@ -726,6 +726,42 @@ button, input {
   cursor: not-allowed;
 }
 
+.req-mark {
+  color: var(--accent);
+}
+
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.status-msg {
+  margin: var(--space-3) 0 0;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.4;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.status-msg.is-success {
+  background: var(--success-soft);
+  border-color: rgb(82 196 138 / 0.4);
+  color: var(--success);
+}
+
+.status-msg.is-error {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
 .summary-note {
   margin: var(--space-4) 0 0;
   font-size: 12px;
