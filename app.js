@@ -178,6 +178,7 @@ const contactInput = document.getElementById("contactInput");
 const businessInput = document.getElementById("businessInput");
 const noteInput = document.getElementById("noteInput");
 const hpInput = document.getElementById("hpInput");
+const kvkkConsent = document.getElementById("kvkkConsent");
 const statusMsgEl = document.getElementById("statusMsg");
 const mobileBarLabelEl = document.getElementById("mobileBarLabel");
 const mobileBarPriceEl = document.getElementById("mobileBarPrice");
@@ -569,6 +570,12 @@ async function handleSubmit() {
     return;
   }
 
+  if (!kvkkConsent || !kvkkConsent.checked) {
+    setStatus("Talebi göndermek için KVKK Aydınlatma Metni onay kutusunu işaretleyin.", "error");
+    kvkkConsent?.focus();
+    return;
+  }
+
   const quoteText = buildQuoteText();
 
   if (!CONFIG.n8nWebhookUrl || !CONFIG.n8nWebhookUrl.startsWith("https://")) {
@@ -591,6 +598,8 @@ async function handleSubmit() {
     oneTimeTry: Math.round(totals.finalOnce),
     monthlyTry: Math.round(totals.finalMonthly),
     bundleApplied: totals.hasBundle,
+    kvkkAccepted: true,
+    kvkkAcceptedAt: new Date().toISOString(),
     message: quoteText,
   };
 
@@ -618,6 +627,7 @@ async function handleSubmit() {
     contactInput.value = "";
     businessInput.value = "";
     noteInput.value = "";
+    kvkkConsent.checked = false;
   } catch (_) {
     navigator.clipboard?.writeText(quoteText).catch(() => {});
     setStatus("Bağlantı kurulamadı; teklif özeti panoya kopyalandı, daha sonra tekrar deneyin.", "error");

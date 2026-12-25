@@ -1,5 +1,7 @@
 {
+  "id": "wf-r13end-teklif-webhook-04",
   "name": "r13end-digital — Teklif Talebi Webhook",
+  "active": false,
   "nodes": [
     {
       "parameters": {
@@ -14,11 +16,12 @@
       "name": "Teklif Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
-      "position": [240, 300]
+      "position": [240, 300],
+      "webhookId": "r13end-teklif-talebi-04"
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body || $input.first().json || {};\nconst contact = String(body.contact || '').trim().slice(0, 80);\nconst business = String(body.business || '').trim().slice(0, 80);\nconst note = String(body.note || '').trim().slice(0, 200);\nconst items = Array.isArray(body.selectedItems) ? body.selectedItems.slice(0, 12) : [];\n\nif (contact.length < 3 || items.length === 0) {\n  return [{ json: { ok: false, error: 'Eksik alan' } }];\n}\n\nreturn [{\n  json: {\n    ok: true,\n    createdAt: new Date().toISOString(),\n    contact,\n    business: business || '-',\n    note: note || '-',\n    selectedItems: items.join(', '),\n    oneTimeTry: Number(body.oneTimeTry) || 0,\n    monthlyTry: Number(body.monthlyTry) || 0,\n    bundleApplied: Boolean(body.bundleApplied),\n    message: String(body.message || '').slice(0, 1200)\n  }\n}];"
+        "jsCode": "const body = $input.first().json.body || $input.first().json || {};\nconst contact = String(body.contact || '').trim().slice(0, 80);\nconst business = String(body.business || '').trim().slice(0, 80);\nconst note = String(body.note || '').trim().slice(0, 200);\nconst items = Array.isArray(body.selectedItems) ? body.selectedItems.slice(0, 12) : [];\nconst kvkkAccepted = body.kvkkAccepted === true;\n\nif (!kvkkAccepted) {\n  return [{ json: { ok: false, error: 'KVKK onayi gerekli' } }];\n}\n\nif (contact.length < 3 || items.length === 0) {\n  return [{ json: { ok: false, error: 'Eksik alan' } }];\n}\n\nreturn [{\n  json: {\n    ok: true,\n    createdAt: new Date().toISOString(),\n    kvkkAccepted: true,\n    kvkkAcceptedAt: String(body.kvkkAcceptedAt || new Date().toISOString()).slice(0, 40),\n    contact,\n    business: business || '-',\n    note: note || '-',\n    selectedItems: items.join(', '),\n    oneTimeTry: Number(body.oneTimeTry) || 0,\n    monthlyTry: Number(body.monthlyTry) || 0,\n    bundleApplied: Boolean(body.bundleApplied),\n    message: String(body.message || '').slice(0, 1200)\n  }\n}];"
       },
       "id": "validate-clean",
       "name": "Doğrula ve Temizle",
@@ -60,7 +63,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={ \"ok\": false, \"error\": \"Eksik alan\" }",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: $json.error || 'Eksik alan' }) }}",
         "options": {
           "responseCode": 400
         }
@@ -73,15 +76,15 @@
     },
     {
       "parameters": {
-        "content": "## Bağlama Notu\n`Geçerli mi?` node'unun **true** çıkışına:\n1. **Google Sheets → Append Row** (kayıt tutmak için)\n2. **Telegram → Send Message** (sana anında bildirim düşmesi için)\nbağlayıp workflow'u **Publish** edin.\n\nProduction Webhook URL'sini (HTTPS olmalı) `app.js` içindeki `CONFIG.n8nWebhookUrl` alanına yapıştırın.",
-        "height": 200,
-        "width": 320
+        "content": "## Kurulum Notu\n`Geçerli mi?` node'unun **true** çıkışına:\n1. **Google Sheets → Append Row** (talep + KVKK onay zamanı kaydı)\n2. **Telegram → Send Message** (anlık bildirim)\nbağlayın.\n\nBu akış Oracle Cloud üzerinde `127.0.0.1:5678` portunda çalışır. GitHub Pages'ten (HTTPS) ulaşmak için önüne **Cloudflare Tunnel** (ücretsiz) veya HTTPS domain proxy koyup URL'yi `app.js` -> `CONFIG.n8nWebhookUrl` alanına girin.",
+        "height": 220,
+        "width": 340
       },
       "id": "note-setup",
       "name": "Kurulum Notu",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [660, 40]
+      "position": [650, 20]
     }
   ],
   "connections": {
